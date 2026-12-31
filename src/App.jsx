@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import RestaurantCard from './components/RestaurantCard'
 import LeaderBanner from './components/LeaderBanner'
+import Countdown from './components/Countdown'
 
 const starting = [
   { id: "1", name: "Pizza Palace", emoji: "🍕" },
@@ -52,9 +53,21 @@ export default function App() {
   const [votes, setVotes] = useState({});
   const [text, setText] = useState("");
 
+  const leader = restaurants.reduce((currentLeader, restaurant) => (
+    (votes[restaurant.id] ?? 0) > (votes[currentLeader.id] ?? 0)
+      ? restaurant
+      : currentLeader
+  ), restaurants[0]);
+  const hasVotes = Object.values(votes).some(count => count > 0);
+
   useEffect(() => {
     localStorage.setItem(RESTAURANTS_STORAGE_KEY, JSON.stringify(restaurants));
   }, [restaurants]);
+
+  useEffect(() => {
+    document.title = hasVotes ? `👑 ${leader.name}` : "Lunch Roulette";
+  }, [hasVotes, leader]);
+
 
   function vote(id) {
     setVotes(previousVotes => ({
@@ -94,13 +107,6 @@ export default function App() {
     setText("");
   }
 
-  const leader = restaurants.reduce((currentLeader, restaurant) => (
-    (votes[restaurant.id] ?? 0) > (votes[currentLeader.id] ?? 0)
-      ? restaurant
-      : currentLeader
-  ), restaurants[0]);
-  const hasVotes = Object.values(votes).some(count => count > 0);
-
   return (
     <main className="app">
       <header className="page-header">
@@ -108,6 +114,7 @@ export default function App() {
         <h1>What's for lunch?</h1>
         <p>Vote for a restaurant and see which one comes out on top.</p>
       </header>
+      <Countdown />
       <LeaderBanner leader={hasVotes ? leader : null} />
       <section className="restaurant-grid" aria-label="Restaurants">
         {restaurants.map(r => (
